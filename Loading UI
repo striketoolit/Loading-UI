@@ -1,0 +1,122 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "RedBlackLoading"
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+local blackFrame = Instance.new("Frame")
+blackFrame.Size = UDim2.new(1, 0, 1, 0)
+blackFrame.Position = UDim2.new(0, 0, 0, 0)
+blackFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+blackFrame.BorderSizePixel = 0
+blackFrame.Parent = screenGui
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(0.85, 0, 0.10, 0)
+textLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+textLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+textLabel.BackgroundTransparency = 1
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.TextStrokeTransparency = 0.4
+textLabel.TextStrokeColor3 = Color3.fromRGB(200, 0, 0)
+textLabel.Font = Enum.Font.GothamBold
+textLabel.TextScaled = true
+textLabel.Text = "BYPASSING ANTI-CHEAT... PLEASE WAIT"
+textLabel.Parent = blackFrame
+
+local pulseInfo = TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+local pulseGoal = {Size = UDim2.new(0.98, 0, 0.125, 0)}
+local pulseTween = TweenService:Create(textLabel, pulseInfo, pulseGoal)
+pulseTween:Play()
+
+local accentBar = Instance.new("Frame")
+accentBar.Size = UDim2.new(0.65, 0, 0, 8)
+accentBar.Position = UDim2.new(0.5, 0, 1.15, 0)
+accentBar.AnchorPoint = Vector2.new(0.5, 0)
+accentBar.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+accentBar.BorderSizePixel = 0
+accentBar.Parent = textLabel
+
+local progressBg = Instance.new("Frame")
+progressBg.Name = "ProgressBg"
+progressBg.Size = UDim2.new(0.75, 0, 0, 12)
+progressBg.Position = UDim2.new(0.5, 0, 0.5, 70)
+progressBg.AnchorPoint = Vector2.new(0.5, 0)
+progressBg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+progressBg.BorderSizePixel = 0
+progressBg.ClipsDescendants = true
+progressBg.Parent = blackFrame
+
+local progressCorner = Instance.new("UICorner")
+progressCorner.CornerRadius = UDim2.new(0, 8, 0, 8)
+progressCorner.Parent = progressBg
+
+local progressStroke = Instance.new("UIStroke")
+progressStroke.Color = Color3.fromRGB(255, 255, 255)
+progressStroke.Thickness = 2
+progressStroke.Transparency = 0.4
+progressStroke.Parent = progressBg
+
+local progressFill = Instance.new("Frame")
+progressFill.Size = UDim2.new(0, 0, 1, 0)
+progressFill.BackgroundColor3 = Color3.fromRGB(220, 20, 60)
+progressFill.BorderSizePixel = 0
+progressFill.Parent = progressBg
+
+local dots = {}
+local dotCount = 180
+
+for i = 1, dotCount do
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.new(0, 5, 0, 5)
+    dot.Position = UDim2.new(math.random(), 0, math.random(), 0)
+    dot.BackgroundColor3 = Color3.fromRGB(220, 20, 60)
+    dot.BorderSizePixel = 0
+    dot.AnchorPoint = Vector2.new(0.5, 0.5)
+    
+    if math.random() > 0.6 then
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(255, 80, 80)
+        stroke.Thickness = 1.5
+        stroke.Transparency = 0.3
+        stroke.Parent = dot
+    end
+    
+    dot.Parent = blackFrame
+    table.insert(dots, dot)
+end
+
+local elapsed = 0
+local duration = 6
+
+local connection
+connection = RunService.RenderStepped:Connect(function(dt)
+    elapsed = elapsed + dt
+    
+    for _, dot in ipairs(dots) do
+        local speed = 0.08 + math.random() * 0.14
+        local newY = dot.Position.Y.Scale - dt * speed
+        
+        if newY < -0.05 then
+            newY = 1.05
+            dot.Position = UDim2.new(math.random(), 0, newY, 0)
+        else
+            local xWobble = dot.Position.X.Scale + (math.random() - 0.5) * 0.004
+            dot.Position = UDim2.new(xWobble, 0, newY, 0)
+        end
+    end
+    
+    progressFill.Size = UDim2.new(math.min(elapsed / duration, 1), 0, 1, 0)
+    
+    if elapsed >= duration then
+        connection:Disconnect()
+        pulseTween:Cancel()
+        screenGui:Destroy()
+    end
+end)
